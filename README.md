@@ -25,7 +25,7 @@ Ten valid requests per minute, globally per running server instance. Without Red
 
 ## Model and secrets
 
-Default: `gemini-4-hydrogen`, configurable with `GEMINI_MODEL`. Google listed free-tier access as of December 5, 2026: https://aistudio.google.com/docs/pricing#gemini-4-hydrogen. Account quota and availability apply; paid project usage can be billed. Free-tier prompts may be used to improve Google products. Do not use `NEXT_PUBLIC_` for any secret. `.env.local` is ignored by Git.
+Default: `gemini-3.5-flash-lite`, configurable with `GEMINI_MODEL`. Google listed free-tier access as of December 5, 2026: https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite. Account quota and availability apply; paid project usage can be billed. Free-tier prompts may be used to improve Google products. Do not use `NEXT_PUBLIC_` for any secret. `.env.local` is ignored by Git.
 
 ## Git and verification
 

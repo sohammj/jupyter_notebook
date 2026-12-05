@@ -14,7 +14,7 @@ export async function handleGeneration(req:Request, requireAuth = true) {
  let prompt:unknown;try{prompt=JSON.parse(Buffer.concat(chunks).toString('utf8'))?.prompt;}catch{return error('Invalid JSON.',400);}
  if(typeof prompt!=='string'||!prompt.trim()||prompt.length>4000)return error('Prompt must contain 1–4000 characters.',400);
  try{if(!await rateLimit())return error('Limit reached: 10 requests per minute.',429,{'Retry-After':'60'});}catch{return error('Rate limiter unavailable. Check server configuration.',503);}
- const model=process.env.GEMINI_MODEL||'gemini-4-hydrogen';if(!/^[a-zA-Z0-9._-]+$/.test(model))return error('Invalid model configuration.',503);
+ const model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';if(!/^[a-zA-Z0-9._-]+$/.test(model))return error('Invalid model configuration.',503);
  try {
  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:'Answer directly in plain text that is easy to copy. Avoid Markdown headings, bold markers, and code fences. For coding questions, include complete code with correct indentation.'}]},contents:[{role:'user',parts:[{text:prompt.trim()}]}],generationConfig:{maxOutputTokens:8192}}),cache:'no-store',signal:AbortSignal.timeout(45000)});
  if(!res.ok)return error(res.status===429?'Gemini quota reached. Try again later.':'Gemini request failed. Check API key and model access.',res.status===429?429:502);
