@@ -1,65 +1,40 @@
 # Gemini Practice
 
-Minimal Next.js App Router + TypeScript practice app. Use only for permitted study and coding practice, in accordance with institutional and assessment rules. Requires internet access to Gemini; there is no offline inference.
+Plain-text Gemini answers from a URL. Intended for permitted study and coding practice. Requires internet access.
 
-## Run locally
-
-Use Node.js 22 LTS or newer.
+## Local use
 
 ```sh
 npm ci
 cp .env.example .env.local
-openssl rand -hex 32
-```
-
-Fill `.env.local` with your Gemini API key and the generated random `APP_ACCESS_TOKEN` (at least 32 characters). Get a key at https://aistudio.google.com/api-keys. Never commit secrets or use a `NEXT_PUBLIC_` prefix for them.
-
-```sh
+# Set GEMINI_API_KEY in .env.local
 npm run dev
 ```
 
-Open http://localhost:3000 and enter your app access token. The token is kept in page memory and sent as a Bearer header; it is not your Gemini key. Anyone with this token can use the app, so share it only with trusted users. Reloading clears it. Responses are rendered as plain text.
+Open `http://localhost:3000/ask?q=Explain binary search`. Replace the question after `q=`. The root URL also supports `/?q=your question` and redirects to `/ask`. There is no frontend form or access-token entry. Use `%26` for `&`, `%23` for `#`, and `%2B` for `+`. Questions appear in URL history and may appear in hosting logs.
 
-`GEMINI_MODEL` defaults to `gemini-4-hydrogen`. On December 5, 2026, Google's model, pricing, and deprecation documentation listed it as supported with free input/output tier access:
+## Vercel
 
-- https://aistudio.google.com/docs/models/gemini-4-hydrogen
-- https://aistudio.google.com/docs/pricing#gemini-4-hydrogen
-- https://aistudio.google.com/docs/deprecations
+Connect your repository when ready and use the Next.js preset. Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` as server environment variables. Deploy yourself when ready. Nothing has been deployed or connected to a remote repository by this setup. If the repository contains this app alone, use its root; otherwise set Root Directory to `outputs/gemini-practice`.
 
-Availability and quota depend on your project/region and may change. Select a free-tier project in AI Studio; paid project usage can be billed. Free-tier prompts may be used to improve Google's products; avoid sensitive data.
+`/ask?q=...` is intentionally public and requires no token. Anyone who knows or discovers the URL can consume your Gemini quota. The key stays on the server and is never included in responses. `APP_ACCESS_TOKEN` is only required if you use the separate authenticated `POST /api/generate` endpoint.
 
-## Authentication and request limits
+## Request limits
 
-`POST /api/generate` requires `Authorization: Bearer <APP_ACCESS_TOKEN>` and JSON `{ "prompt": "Explain binary search" }`. Requests have a 20 KB body cap and a 4,000-character prompt cap; output is capped at 1,024 tokens. The Gemini key stays in the server route, and upstream error details are not exposed. Gemini requests time out after 45 seconds.
+Ten valid requests per minute, globally per running server instance. Without Redis this in-memory limit resets on restart and is not shared across Vercel instances, so it is not a strict deployment-wide quota or cost cap. For a shared atomic limit, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`; configured Redis failures return 503. Maximum prompt: 4,000 characters. Maximum response: 8,192 tokens. Model request timeout: 45 seconds. Responses are plain text, and incomplete output includes a notice.
 
-One shared app token has one global fixed-window limit of 10 authenticated, valid requests/minute. Local development uses an in-memory counter, which resets on restart. Production requires shared Upstash Redis REST credentials; it fails closed with HTTP 503 if those credentials are absent or Redis is unavailable. Atomic increment + expiry runs in Redis, so Vercel instances share the limit. Fixed windows can allow a burst around a minute boundary. This is basic private-app protection, not a public multi-user account system or a guaranteed cost cap. Invalid auth is rejected before model access; use hosting-level protection if public traffic becomes a concern.
+## Model and secrets
 
-## Git
+Default: `gemini-4-hydrogen`, configurable with `GEMINI_MODEL`. Google listed free-tier access as of December 5, 2026: https://aistudio.google.com/docs/pricing#gemini-4-hydrogen. Account quota and availability apply; paid project usage can be billed. Free-tier prompts may be used to improve Google products. Do not use `NEXT_PUBLIC_` for any secret. `.env.local` is ignored by Git.
 
-From this folder:
+## Git and verification
 
 ```sh
 git init
 git add .
 git commit -m "Create Gemini practice app"
-```
-
-`.env*`, dependencies, build output and Vercel metadata are ignored; `.env.example` is tracked. A lockfile should be committed after installing dependencies. No remote repository has been created.
-
-## Vercel
-
-1. Connect your own repository to Vercel when ready. If the repo contains only this folder, use its root; otherwise choose `outputs/gemini-practice` as the Root Directory.
-2. Use the Next.js framework preset and `npm run build`.
-3. Add `GEMINI_API_KEY`, `GEMINI_MODEL`, `APP_ACCESS_TOKEN`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN` as server environment variables for each intended environment. Create/connect an Upstash Redis database separately to obtain the REST credentials.
-4. Deploy when ready. Use HTTPS; enter the app access token on the page. Redeploy after changing server environment variables.
-
-For local production verification, set the Redis credentials too, then run `npm run build` and `npm start`. Building itself does not need secrets. Nothing has been deployed by this setup.
-
-## Checks
-
-```sh
 npm run build
 npm run typecheck
 ```
 
-Live Gemini generation requires your own valid key and account quota. See `VERIFICATION.md` for the checks performed during setup.
+The lockfile is included. See VERIFICATION.md for setup checks.
