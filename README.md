@@ -21,7 +21,7 @@ Connect your repository when ready and use the Next.js preset. Set `GEMINI_API_K
 
 ## Request limits
 
-Ten valid requests per minute, globally per running server instance. Without Redis this in-memory limit resets on restart and is not shared across Vercel instances, so it is not a strict deployment-wide quota or cost cap. For a shared atomic limit, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`; configured Redis failures return 503. Maximum prompt: 4,000 characters. Maximum response: 8,192 tokens. Model request timeout: 45 seconds. Responses are plain text, and incomplete output includes a notice.
+Ten valid requests per minute, globally per running server instance. Without Redis this in-memory limit resets on restart and is not shared across Vercel instances, so it is not a strict deployment-wide quota or cost cap. For a shared atomic limit, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`; configured Redis failures return 503. Maximum prompt: 4,000 characters. No app-imposed output-token cap; Gemini’s model defaults and maximum still apply. Model request timeout: 45 seconds. Responses are plain text, and incomplete output includes a notice.
 
 ## Model and secrets
 

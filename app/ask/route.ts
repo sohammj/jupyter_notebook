@@ -26,6 +26,6 @@ export async function GET(req: Request) {
   }), false);
   const data = await result.json();
   if (!result.ok) return plain(data.error || 'Request failed.', result.status);
-  const notice = data.finishReason === 'MAX_TOKENS' ? '\n\n[Response reached its length limit. Ask for one part at a time.]' : '';
+  const notice = data.finishReason === 'MAX_TOKENS' ? '\n\n[Gemini reached its output limit. Ask for the remaining part in a separate request.]' : '';
   return plain(data.text + notice);
 }
